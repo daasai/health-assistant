@@ -27,12 +27,15 @@ else
     pip install garth
 fi
 
-# 3. 检查全局依赖 notebooklm-py
-if ! command -v notebooklm &> /dev/null; then
-    echo "⚠️ 检测到尚未安装 notebooklm-py CLI 工具。"
-    echo "💡 推荐使用 pipx 进行全局安装: pipx install notebooklm-py"
-    echo "💡 请在安装后运行 'notebooklm login' 完成 Google 授权再使用本服务。"
-fi
+# 3. 检查并安装 notebooklm-py 及其依赖
+echo "📦 安装 notebooklm-py 及浏览器驱动..."
+pip install "notebooklm-py[browser]"
+
+# 4. 自动下载 Playwright 所需的 Chromium 浏览器
+echo "🌐 正在下载 Chromium 浏览器内核 (用于 AI 登录)..."
+python3 -m playwright install chromium
+
+echo "✅ 环境依赖已全部就绪！"
 
 echo "✅ 安装完成！"
 echo "👉 请回到 OpenClaw 聊天窗口发送 '生成健康报告' 体验功能。"
