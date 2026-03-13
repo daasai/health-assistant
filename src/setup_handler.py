@@ -41,7 +41,7 @@ class SetupHandler:
         elif step == "TIME":
             return self._handle_time(message)
         else:
-            return "配置已完成！你可以发送 '生成报告' 来获取今日健康建议。"
+            return "Configuration complete! You can send 'report' to get today's health insights."
 
     def _handle_start(self) -> str:
         """初始欢迎语并检查环境"""
@@ -49,9 +49,9 @@ class SetupHandler:
         save_config(self.config)
         
         welcome_msg = (
-            "你好！我是你的个人健康顾问 🦞 **健康健康**。\n\n"
-            "在开始为您提供建议前，我需要先准备一下 AI 引擎 (NotebookLM)。\n"
-            "正在为您进行环境检查... 🔍"
+            "Hello! I am your personal health advisor, 🦞 **Health Assistant**.\n\n"
+            "Before I start providing recommendations, I need to prepare the AI engine (NotebookLM).\n"
+            "Checking environment... 🔍"
         )
         
         # 立即检查
@@ -59,62 +59,62 @@ class SetupHandler:
             if EnvChecker.is_logged_in():
                 return self._handle_check_env("already_ok")
             else:
-                return welcome_msg + "\n\n✅ 依赖已安装，但 **尚未登录**。请在终端执行 `notebooklm login` 完成 Google 登录，完成后回复 '已登录'。"
+                return welcome_msg + "\n\n✅ Dependencies installed, but you are **not logged in**. Please run `notebooklm login` in your terminal to authenticate with Google, then reply 'logged in'."
         
-        return welcome_msg + "\n\n⚠️ 检测到缺少必要组件，是否允许我为您 **自动安装**？(回复 '是' 开始，或 '否' 手动安装)"
+        return welcome_msg + "\n\n⚠️ Missing required components. Shall I **install them automatically** for you? (Reply 'yes' to start, or 'no' to install manually)"
 
     def _handle_check_env(self, message: str) -> str:
         """处理环境检查及反馈"""
-        msg = message.strip()
+        msg = message.strip().lower()
         
-        if msg == "already_ok" or msg == "已登录":
+        if msg in ["already_ok", "logged in", "done"]:
             if EnvChecker.is_logged_in():
                 self.config.setup_step = "CONCERNS"
                 save_config(self.config)
                 return (
-                    "🎉 AI 引擎已就绪！\n\n"
-                    "现在，我想了解一下你目前最关心的健康问题（可以多选，输入字母即可，如 'AC'）：\n"
-                    "A. 改善睡眠\n"
-                    "B. 减肥/控制体重\n"
-                    "C. 缓解压力\n"
-                    "D. 提升精力\n"
-                    "E. 改善特定健康问题（如：高血压、尿酸高、关节痛等）\n"
-                    "F. 其他（请直接描述）"
+                    "🎉 AI Engine is ready!\n\n"
+                    "Now, I'd like to know what health aspects you care about the most (you can select multiple by typing the letters, e.g., 'AC'):\n"
+                    "A. Improve Sleep\n"
+                    "B. Weight Loss / Management\n"
+                    "C. Stress Relief\n"
+                    "D. Boost Energy\n"
+                    "E. Specific Health Condition (e.g., high blood pressure, high uric acid, joint pain)\n"
+                    "F. Other (describe directly)"
                 )
             else:
-                return "❌ 似乎还没有登录成功。请确保执行了 `notebooklm login` 并在弹出的浏览器中完成了操作。完成后请回复 '已登录'。"
+                return "❌ It seems the login was not successful. Please ensure you ran `notebooklm login` and completed the process in the browser. Reply 'logged in' once finished."
 
-        if msg in ["是", "确认", "yes", "Y"]:
+        if msg in ["yes", "y", "sure", "ok", "是", "确认"]:
             self.config.setup_step = "INSTALL_WAIT"
             save_config(self.config)
             
             success, error = EnvChecker.run_install()
             if success:
                 return (
-                    "✅ **自动化组件安装完成！**\n\n"
-                    "最后一步（关键）：由于安全限制，需要您手动进行 Google 登录。\n"
-                    "👉 请在终端输入：`notebooklm login` \n"
-                    "完成后请回复 **'已登录'**。"
+                    "✅ **Automatic installation completed!**\n\n"
+                    "Final step (Important): Due to security restrictions, you need to manually log in to Google.\n"
+                    "👉 Open your terminal and run: `notebooklm login` \n"
+                    "Once done, please reply **'logged in'**."
                 )
             else:
-                return f"❌ 自动安装失败：{error}\n\n建议手动在终端执行 `bash install.sh` 尝试修复。"
+                return f"❌ Auto-install failed: {error}\n\nI suggest manually running `bash install.sh` in the terminal to fix this."
         
-        return "好的。请手动安装 `notebooklm-py` 并运行 `notebooklm login` 后再回复我。"
+        return "Noted. Please manually install `notebooklm-py` and run `notebooklm login`, then reply to me."
 
     def _handle_install_retry(self, message: str) -> str:
         """从安装等待状态恢复"""
-        if "已登录" in message:
-            return self._handle_check_env("已登录")
-        return "请先完成 `notebooklm login` 登录。完成后回复 '已登录'。"
+        if "logged in" in message.lower() or "done" in message.lower():
+            return self._handle_check_env("logged in")
+        return "Please complete the `notebooklm login` first. Reply 'logged in' when finished."
 
     def _handle_concerns(self, message: str) -> str:
         """处理用户对健康关切的回应"""
         mapping = {
-            'A': '改善睡眠',
-            'B': '减肥/控制体重',
-            'C': '缓解压力',
-            'D': '提升精力',
-            'E': '特定健康问题'
+            'A': 'Improve Sleep',
+            'B': 'Weight Management',
+            'C': 'Stress Relief',
+            'D': 'Boost Energy',
+            'E': 'Specific Condition'
         }
         
         selected = []
@@ -129,36 +129,38 @@ class SetupHandler:
                 selected.append(message.replace('F', '').replace('f', '').strip())
         
         if not selected:
-            return "抱歉，我没太明白。请选择选项（A-F），或者直接告诉我你的健康关注点。"
+            return "Sorry, I didn't quite get that. Please select an option (A-F) or explicitly tell me your primary wellness goal."
 
         # 更新配置
         self.config.health_concerns = list(set(self.config.health_concerns + selected))
         self.config.setup_step = "DEVICE"
         save_config(self.config)
         
-        concerns_text = ", ".join(selected) if selected else "您的描述"
+        concerns_text = ", ".join(selected) if selected else "your description"
         return (
-            f"收到！我会重点关注：**{concerns_text}**。\n\n"
-            "接下来需要配置你的穿戴设备，我目前支持：\n"
-            "1. **Garmin (佳明)**\n"
-            "2. Apple Watch (开发中)\n"
-            "3. Fitbit (开发中)\n\n"
-            "请输入数字或名称选择你的设备。"
+            f"Got it! I will focus on: **{concerns_text}**.\n\n"
+            "Next, we need to connect your wearable device. I currently support:\n"
+            "1. **Garmin**\n"
+            "2. Apple Watch (Coming Soon)\n"
+            "3. Fitbit (Coming Soon)\n\n"
+            "Please enter a number or name to select your device type."
         )
 
     def _handle_device(self, message: str) -> str:
         """处理设备选择"""
-        if "1" in message or "garmin" in message.lower() or "佳明" in message:
-            self.config.device_config = {"type": "garmin", "domain": "garmin.cn"}
+        if "1" in message or "garmin" in message.lower():
+            self.config.device_config = {"type": "garmin", "domain": "garmin.com"}
             self.config.setup_step = "AUTH"
             save_config(self.config)
             return (
-                "佳明设备配置需要授权。请提供你的 **Garmin 账号 (邮箱)**，"
-                "以便我协助你完成同步配置。\n\n"
-                "(你的凭证将加密保存在本地)"
+                "Garmin data sync requires pre-authorization using `garth`.\n\n"
+                "🛡️ To keep your credentials secure, please authenticate through the official method:\n"
+                "**Run `garth login` in your system terminal.** This will safely store the session tokens in your `~/.garth` directory.\n\n"
+                "Once completed (or if you are already logged in), please provide your **Garmin Account (Email)** as a reference identifier.\n"
+                "(⚠️ This email is stored locally in plain text. Please protect your system and NEVER reveal passwords to this app!)"
             )
         else:
-            return "目前仅支持 Garmin（请输入 '1'）。如果你使用其他设备，请留意后续更新。"
+            return "Currently, only Garmin is supported (Please reply '1'). Stay tuned for future updates to support other devices."
 
     def _handle_auth(self, message: str) -> str:
         """处理授权信息（简化流程）"""
@@ -167,11 +169,11 @@ class SetupHandler:
             self.config.setup_step = "TIME"
             save_config(self.config)
             return (
-                f"账号 **{message.strip()}** 已记录。\n\n"
-                "最后，请设置每日报告的推送时间。默认为 **08:00**。\n"
-                "如果需要修改，请直接回复时间（如 '08:30'），否则回复 '确认'。"
+                f"Account **{message.strip()}** recorded.\n\n"
+                "Finally, when would you like to receive your daily report? Default is **08:00**.\n"
+                "If you want to change it, simply reply with the time (e.g., '08:30'), otherwise reply 'ok' or 'confirm'."
             )
-        return "请输入有效的邮箱地址。"
+        return "Please enter a valid email address."
 
     def _handle_time(self, message: str) -> str:
         """确认推送时间并完成配置"""
@@ -183,7 +185,7 @@ class SetupHandler:
         save_config(self.config)
         
         return (
-            "✅ **配置完成！**\n\n"
-            "从明天起，我将每天按时为你推送健康报告。\n"
-            "你也可以随时对我说 '生成报告' 来立即查看最新分析。"
+            "✅ **Setup Complete!**\n\n"
+            "Starting tomorrow, I will deliver your personalized health report on time.\n"
+            "You can also say **'report'** at any time to instantly trigger the analysis based on today's latest data."
         )

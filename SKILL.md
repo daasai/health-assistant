@@ -1,41 +1,41 @@
 ---
 name: "health-assistant"
-description: "基于穿戴设备和AI的个性化每日健康顾问"
+description: "🌟 Your personal Garmin & AI health coach. Analyze sleep and biometric data daily for actionable functional medicine insights."
 author: "Susan"
 version: "0.1.0"
+tags: ["health", "wearable", "sleep analysis", "Garmin", "AI coach"]
 intents:
-  - "生成健康报告"
-  - "重置配置"
+  - "generate health report"
+  - "reset configuration"
 cron:
   - name: "daily-health-report"
     schedule: "0 8 * * *"
     command: "python src/main.py --daily-report --quiet"
 ---
 
-# 🦞健康健康 (Health Assistant)
+# 🦞 Health Assistant
+**Make your wearable data speak for you.**
 
-基于智能穿戴设备数据和 NotebookLM 的个性化健康顾问。
+A personalized health coach powered by Garmin data and NotebookLM. 
+It automatically syncs your daily steps, sleep, HRV, and body battery, aligns with your personal wellness goals (e.g., improve sleep, manage stress, weight loss), and delivers a highly actionable, medical-grade daily briefing.
 
-## 技能描述
-每天自动同步你的穿戴设备数据（目前支持 Garmin），结合你的个人健康关切（如睡眠改善、压力缓解、尿酸管理等），利用 NotebookLM 生成专业的医学级建议。
+## Interfaces
 
-## 接口定义
+### Trigger Daily Report
+**Command**: `python src/main.py --daily-report`
+**Description**: Usually triggered by a scheduled task (Cron/Heartbeat) every morning.
 
-### 触发每日报告
-**命令**: `python src/main.py --daily-report`
-**说明**: 通常由系统定时任务 (Cron/Heartbeat) 触发。
+### Interactive Setup
+**Intent**: `configure_health_assistant`
+**Description**: Guides the user to set up health concerns and bind devices.
+**Workflow**:
+1. Welcome and ask for primary wellness goals (A-F).
+2. Select device (1. Garmin).
+3. Provide account information.
+4. Confirm daily report delivery time.
+5. Complete configuration and enable daily briefings.
 
-### 交互配置
-**意图**: `configure_health_assistant`
-**说明**: 引导用户设置健康关切和绑定设备。
-**流程**:
-1. 欢迎并询问健康关切 (A-F)。
-2. 选择设备 (1. Garmin)。
-3. 提供账号信息。
-4. 确认推送时间。
-5. 完成配置及开启每日报告。
-
-## 依赖服务
-- **Garmin API**: 需要提供 Garmin 账号授权（本地存储）。
-- **NotebookLM CLI**: 需预先安装 `notebooklm-py` 并登录。
-- **OpenClaw Message Plugin**: 用于将报告推送到飞书/微信等。
+## Dependencies
+- **Garmin API**: Requires Garmin account authorization (stored locally & safely using `garth`).
+- **NotebookLM CLI**: `notebooklm-py` and `playwright` must be installed with active Google authentication.
+- **OpenClaw Message Plugin**: Used to push reports to Telegram/Discord/WeChat/Feishu.

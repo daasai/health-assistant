@@ -67,7 +67,7 @@ def run_daily_report():
     # 1. 加载配置
     config = load_config()
     if not config or not config.device_config:
-        error_msg = "❌ 未找到有效配置，请先进入交互引导完成配置。"
+        error_msg = "❌ Configuration not found. Please complete the interactive setup first."
         logger.warning(error_msg)
         return error_msg
 
@@ -80,7 +80,7 @@ def run_daily_report():
     daily_data = client.get_daily_data(activity_date=yesterday, sleep_end_date=today)
     
     if not daily_data:
-        error_msg = "❌ 获取健康数据失败，请检查 Garmin 连接是否正常。"
+        error_msg = "❌ Failed to retrieve health data. Please log in to Garmin."
         logger.error(error_msg)
         return error_msg
 
@@ -91,12 +91,12 @@ def run_daily_report():
     generator = ReportGenerator(config)
     prompt = generator.generate_prompt(daily_data, history)
     
-    logger.info("🤖 正在调用 NotebookLM 获取 AI 建议...")
+    logger.info("🤖 Calling NotebookLM for AI insights...")
     ai_suggestion = generator.call_notebooklm(prompt)
     
     if not ai_suggestion:
-        logger.warning("AI 建议生成失败。已降级提示。")
-        ai_suggestion = "抱歉，AI 建议生成失败。请参考今日数据自主调整。"
+        logger.warning("AI suggestion generation failed. Using fallback message.")
+        ai_suggestion = "Sorry, failed to generate AI insights today. Please refer to the raw data."
 
     # 5. 组装最终报告
     final_report = generator.format_final_report(daily_data, ai_suggestion)
@@ -136,15 +136,15 @@ def handle_message(message_text: str) -> str:
         return handler.handle_message(message_text)
     
     # 场景2：已配置，处理特定指令
-    msg = message_text.strip()
-    if msg in ["生成报告", "健康报告", "report"]:
+    msg = message_text.strip().lower()
+    if msg in ["report", "生成报告", "健康报告"]:
         return run_daily_report()
-    elif msg in ["重置配置", "reset"]:
+    elif msg in ["reset", "重置配置"]:
         from src.config import reset_config
         reset_config()
-        return "配置已重置。发送任意内容重新开始设置。"
+        return "Configuration has been reset. Send any message to start the setup again."
     
-    return "你好！我是你的健康助理。你可以对我说 '生成报告'，或者 '重置配置'。"
+    return "Hello! I am your health advisor. You can say 'report' to get insights or 'reset' to clear settings."
 
 def main():
     parser = argparse.ArgumentParser(description="🦞健康健康 - 个人健康顾问")

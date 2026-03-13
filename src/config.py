@@ -85,6 +85,9 @@ def save_config(config: UserConfig) -> bool:
         
         with open(CONFIG_FILE, 'w', encoding='utf-8') as f:
             json.dump(config.to_dict(), f, ensure_ascii=False, indent=2)
+            
+        # 安全改进：设置严格的配置文件权限 (仅拥有者可读写 0o600)
+        os.chmod(CONFIG_FILE, 0o600)
         
         return True
     except Exception as e:

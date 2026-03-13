@@ -36,12 +36,12 @@ class EnvChecker:
         """执行安装脚本并返回结果"""
         try:
             # 使用 sys.executable 确保在同一个 python 环境下安装
-            print("正在安装依赖包...")
+            print("Installing dependencies...")
             subprocess.check_call([sys.executable, "-m", "pip", "install", "notebooklm-py[browser]"])
             
-            print("正在下载浏览器内核...")
+            print("Downloading browser core...")
             subprocess.check_call([sys.executable, "-m", "playwright", "install", "chromium"])
             
-            return True, "安装成功"
+            return True, "Installation successful"
         except Exception as e:
             return False, str(e)
